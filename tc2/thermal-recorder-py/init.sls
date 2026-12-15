@@ -86,6 +86,29 @@ thermal-recorder-py-service:
     - name: thermal-recorder-py
     - enable: True
 
+# Medium power wake profile: on a boot of a device set to medium power, NetworkManager, and so
+# everything after network.target, waits until thermal-recorder-py releases it (its first
+# prediction, or it has nothing to classify) or 30s of uptime, so the classifier gets the CPU while
+# the Pi boots for a recording. Needs a classifier-pipeline that creates /run/tc2/wake-hold-release
+# (mediumpower/wakehold.py), else every medium power boot waits the full 30s. See the script.
+/usr/bin/tc2-wake-profile-hold:
+  file.managed:
+    - source: salt://tc2/thermal-recorder-py/tc2-wake-profile-hold
+    - mode: 755
+
+tc2-wake-profile-dropin:
+  file.managed:
+    - name: /etc/systemd/system/NetworkManager.service.d/tc2-wake-profile.conf
+    - source: salt://tc2/thermal-recorder-py/tc2-wake-profile.conf
+    - makedirs: True
+    - mode: 644
+
+tc2-wake-profile-daemon-reload:
+  cmd.wait:
+    - name: "systemctl daemon-reload"
+    - watch:
+      - tc2-wake-profile-dropin
+
 /var/spool/cptv/test-recordings/:
   file.recurse:
     - source: salt://tc2/cptv-files
