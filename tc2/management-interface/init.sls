@@ -1,7 +1,7 @@
 management-interface-pkg:
   cacophony.pkg_installed_from_github:
     - name: management-interface
-    - version: "1.51.8"
+    - version: "1.53.0"
     - architecture: "arm64"
     - branch: tc2
 
