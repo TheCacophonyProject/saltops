@@ -1,7 +1,7 @@
 event-reporter-pkg:
   cacophony.pkg_installed_from_github:
     - name: event-reporter
-    - version: "3.14.0"
+    - version: "3.15.1"
     - architecture: "arm64"
     - branch: "master"
 

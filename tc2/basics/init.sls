@@ -44,11 +44,6 @@ disable_apt_daily_upgrade_timer:
     - name: apt-daily-upgrade.timer
     - enable: False
 
-disable_man_db_services:
-  service.dead:
-    - name: man-db.timer
-    - enable: False
-
 manage_swapfile:
   file.managed:
     - name: /etc/dphys-swapfile
@@ -78,3 +73,44 @@ restart_swap_service:
   file.managed:
     - source: salt://tc2/basics/99-allow-downgrades
     - mode: 0644
+
+# Nothing on a TC2 uses ifupdown or NFS. NetworkManager does the wifi (driven by
+# rpi-net-manager) and the USB modem's usb0, and none of the Cacophony software
+# calls ifup. They only cost CPU at boot: networking.service runs ifupdown's hook
+# scripts, 80-ifupdown.rules runs `ifup --allow=hotplug` for each network device, and
+# 99-nfs.rules runs nfsrahead, which always fails, for each block device.
+# console-setup's udev rules set the font and UTF-8 mode of each virtual console, for the
+# HDMI console, which nobody uses.
+# The eth0 config was only for debugging with a laptop plugged in.
+/etc/network/interfaces.d/eth0:
+  file.absent
+
+ifupdown-and-nfs-purged:
+  pkg.purged:
+    - pkgs:
+      - ifupdown
+      - nfs-common
+      - console-setup
+      - console-setup-linux
+      # Nobody reads a manpage on a TC2, and man-db has a dpkg trigger that rebuilds
+      # its index whenever a package that installs a manpage is installed, such as
+      # salt's updates of the Cacophony packages.
+      - man-db
+      - manpages
+      - manpages-dev
+      - groff-base
+
+# logrotate.timer is Persistent, so it runs at boot to catch up on a missed day, with
+# the rest of the system starting. Run it once the system has been up a while instead,
+# and then daily.
+/etc/systemd/system/logrotate.timer.d/tc2.conf:
+  file.managed:
+    - source: salt://tc2/basics/logrotate-timer.conf
+    - makedirs: True
+    - mode: 644
+
+logrotate-timer-reload:
+  cmd.wait:
+    - name: "systemctl daemon-reload && systemctl try-restart logrotate.timer"
+    - watch:
+      - file: /etc/systemd/system/logrotate.timer.d/tc2.conf
