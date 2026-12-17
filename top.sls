@@ -115,7 +115,6 @@ test:
     - tc2/basics
     - tc2/auth
     - tc2/salt-minion
-    - tc2/network-manager
     - tc2/watchdog
     - tc2/event-reporter
     - tc2/thermal-uploader
