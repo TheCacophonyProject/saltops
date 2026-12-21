@@ -21,6 +21,10 @@ enable_uart=1
 # Enable audio (loads snd_bcm2835)
 #dtparam=audio=on
 
+# Skip the rainbow splash screen and any firmware boot delay to speed up boot.
+disable_splash=1
+boot_delay=0
+
 # Run in 64-bit mode
 arm_64bit=1
 

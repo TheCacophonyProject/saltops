@@ -16,6 +16,13 @@
       - pattern: "^(.(?!.*spidev.bufsiz).*)"
       - repl: "\\1 spidev.bufsiz=65536"
 
+# Reduce kernel console output during boot to speed it up.
+cmdline_quiet_boot:
+   file.replace:
+      - name: /boot/firmware/cmdline.txt
+      - pattern: "^(.(?!.*loglevel=3).*)"
+      - repl: "\\1 quiet loglevel=3"
+
 i2c-tools:
   pkg.installed: []
 
