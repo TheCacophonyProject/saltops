@@ -28,6 +28,12 @@ arm_64bit=1
 # This leaves more RAM available for the CPU, at the cost of GPU performance.
 gpu_mem=16
 
+# Reserve 16 MB for CMA (contiguous memory for DMA, used by the display and camera drivers), not the
+# kernel's default of 64 MB. A TC2 uses none of those, so most of the pool sits idle (54 of 64 MB free on a
+# running camera) and the kernel can't use it for its own allocations, which leaves about 48 MB more of the
+# 512 MB for everything else.
+dtoverlay=cma,cma-size=16777216
+
 # Disable LEDs
 dtparam=act_led_trigger=none
 dtparam=act_led_activelow=off
