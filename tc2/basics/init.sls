@@ -16,6 +16,13 @@
       - pattern: "^(.(?!.*spidev.bufsiz).*)"
       - repl: "\\1 spidev.bufsiz=65536"
 
+# Reduce kernel console output during boot to speed it up.
+cmdline_quiet_boot:
+   file.replace:
+      - name: /boot/firmware/cmdline.txt
+      - pattern: "^(.(?!.*loglevel=3).*)"
+      - repl: "\\1 quiet loglevel=3"
+
 i2c-tools:
   pkg.installed: []
 
@@ -114,3 +121,22 @@ logrotate-timer-reload:
     - name: "systemctl daemon-reload && systemctl try-restart logrotate.timer"
     - watch:
       - file: /etc/systemd/system/logrotate.timer.d/tc2.conf
+
+# The CPU boots at 1 GHz (arm_freq and initial_turbo in config.txt) to speed up the boot, then is held
+# to the 600 MHz the TC2 has always run at.
+/etc/systemd/system/tc2-cpu-cap.service:
+  file.managed:
+    - source: salt://tc2/basics/tc2-cpu-cap.service
+    - mode: 644
+
+/etc/systemd/system/tc2-cpu-cap.timer:
+  file.managed:
+    - source: salt://tc2/basics/tc2-cpu-cap.timer
+    - mode: 644
+
+tc2-cpu-cap-timer:
+  cmd.wait:
+    - name: "systemctl daemon-reload && systemctl enable tc2-cpu-cap.timer"
+    - watch:
+      - file: /etc/systemd/system/tc2-cpu-cap.service
+      - file: /etc/systemd/system/tc2-cpu-cap.timer
