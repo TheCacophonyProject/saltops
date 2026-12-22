@@ -34,3 +34,11 @@ delayed_restart_modemd:
 /etc/modprobe.d/usbserial.conf:
    file.managed:
      - source: salt://tc2/modemd/usbserial.modprobe.conf
+
+# Prefer the WiFi nameserver over the modem's when both are connected.
+/etc/NetworkManager/conf.d/90-usb0-dns.conf:
+  file.managed:
+    - source: salt://tc2/modemd/90-usb0-dns.conf
+    - user: root
+    - group: root
+    - mode: 0644
