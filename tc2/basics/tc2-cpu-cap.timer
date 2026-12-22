@@ -1,0 +1,9 @@
+[Unit]
+Description=Cap the CPU at 600 MHz 30s after boot
+
+[Timer]
+OnBootSec=30s
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

@@ -1,5 +1,6 @@
-# Set the maximum (and minimum) frequency of the CPU
-arm_freq=600
+# Set the maximum (and minimum) frequency of the CPU. The CPU boots at 1 GHz and tc2-cpu-cap.timer
+# lowers the maximum to 600 MHz shortly after boot (see tc2/basics/tc2-cpu-cap.service).
+arm_freq=1000
 arm_freq_min=600
 
 # Set the maximum (and minimum) frequency of the GPU
@@ -21,12 +22,27 @@ enable_uart=1
 # Enable audio (loads snd_bcm2835)
 #dtparam=audio=on
 
+# Skip the rainbow splash screen and any firmware boot delay to speed up boot.
+disable_splash=1
+boot_delay=0
+
+# Run the CPU at its maximum frequency (arm_freq) for the first 30 seconds after boot, rather than
+# letting it ramp up from the minimum. Measured on a TC2 with arm_freq=1000: the kernel starts about
+# 0.8s sooner and systemd finishes starting up about 3s sooner than at the old 600 MHz.
+initial_turbo=30
+
 # Run in 64-bit mode
 arm_64bit=1
 
-# Allocate 16 MB of memory to the GPU. 
+# Allocate 16 MB of memory to the GPU.
 # This leaves more RAM available for the CPU, at the cost of GPU performance.
 gpu_mem=16
+
+# Reserve 16 MB for CMA (contiguous memory for DMA, used by the display and camera drivers), not the
+# kernel's default of 64 MB. A TC2 uses none of those, so most of the pool sits idle (54 of 64 MB free on a
+# running camera) and the kernel can't use it for its own allocations, which leaves about 48 MB more of the
+# 512 MB for everything else.
+dtoverlay=cma,cma-size=16777216
 
 # Disable LEDs
 dtparam=act_led_trigger=none

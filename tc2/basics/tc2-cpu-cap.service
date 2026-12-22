@@ -1,0 +1,6 @@
+[Unit]
+Description=Cap the CPU at 600 MHz once the boot is done (it boots at 1 GHz, see arm_freq in config.txt)
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'for f in /sys/devices/system/cpu/cpu*/cpufreq/scaling_max_freq; do echo 600000 > "$f"; done'
